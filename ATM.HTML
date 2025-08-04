@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Advanced ATM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Font Awesome for icons -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <style>
+    body {
+      background-color: #121212;
+      color: #f1f1f1;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .atm-container {
+      background: #1f1f1f;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      text-align: center;
+      width: 400px;
+      animation: fadeIn 1s ease;
+    }
+
+    .atm-container h1 {
+      margin-bottom: 10px;
+      font-size: 28px;
+      color: #00ffcc;
+    }
+
+    .atm-container p {
+      margin: 10px 0;
+      color: #aaa;
+    }
+
+    .atm-container input {
+      width: 100%;
+      padding: 12px 15px;
+      margin: 10px 0 20px;
+      border: none;
+      border-radius: 8px;
+      background: #333;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .atm-container button {
+      width: 48%;
+      padding: 12px;
+      background: #00ffcc;
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      margin: 5px 1%;
+    }
+
+    .atm-container button:hover {
+      background: #00cc99;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-size: 18px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .balance {
+      margin-top: 15px;
+      font-size: 20px;
+      color: #00ffcc;
+      font-weight: bold;
+    }
+
+    .icon {
+      font-size: 40px;
+      margin-bottom: 20px;
+      color: #00ffcc;
+      animation: bounce 1.5s infinite;
+    }
+
+    .result i {
+      margin-right: 8px;
+    }
+
+    .history {
+      text-align: left;
+      margin-top: 20px;
+      background: #222;
+      padding: 10px;
+      border-radius: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    .history p {
+      margin: 5px 0;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    @keyframes bounce {
+      0%, 100% {transform: translateY(0);}
+      50% {transform: translateY(-10px);}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="atm-container">
+    <i class="fas fa-university icon"></i>
+    <h1>ATM Dashboard</h1>
+
+    <p>Current Balance: <span id="balance">₹0</span></p>
+
+    <p>Enter amount:</p>
+    <input type="number" id="amount" placeholder="Enter amount (₹)" min="0" />
+
+    <div>
+      <button onclick="deposit()">Deposit</button>
+      <button onclick="withdraw()">Withdraw</button>
+    </div>
+
+    <div id="result" class="result"></div>
+
+    <div class="history">
+      <h4>Transaction History:</h4>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentBalance = 0;
+    let history = [];
+
+    // Load balance & history from localStorage
+    window.onload = function() {
+      const storedBalance = localStorage.getItem('balance');
+      const storedHistory = JSON.parse(localStorage.getItem('history'));
+      if (storedBalance) {
+        currentBalance = parseFloat(storedBalance);
+      } else {
+        currentBalance = 5000; // default initial balance
+      }
+      if (storedHistory) {
+        history = storedHistory;
+      }
+      updateDisplay();
+    };
+
+    function updateDisplay() {
+      document.getElementById('balance').textContent = `₹${currentBalance}`;
+      const historyList = document.getElementById('historyList');
+      historyList.innerHTML = history.map(item => `<p>${item}</p>`).join('');
+    }
+
+    function saveData() {
+      localStorage.setItem('balance', currentBalance);
+      localStorage.setItem('history', JSON.stringify(history));
+    }
+
+    function deposit() {
+      const amountInput = document.getElementById('amount');
+      const amount = parseFloat(amountInput.value.trim());
+      const result = document.getElementById('result');
+
+      if (isNaN(amount) || amount <= 0) {
+        result.innerHTML = "<i class='fas fa-exclamation-triangle'></i> Enter a valid amount.";
+        result.style.color = "#ff4d4d";
+      } else {
+        currentBalance += amount;
+        result.innerHTML = `<i class="fas fa-check-circle"></i> ₹${amount} deposited successfully!`;
+        result.style.color = "#00ffcc";
+        history.unshift(`Deposited: ₹${amount}`);
+        amountInput.value = '';
+        updateDisplay();
+        saveData();
+      }
+    }
+
+    function withdraw() {
+      const amountInput = document.getElementById('amount');
+      const amount = parseFloat(amountInput.value.trim());
+      const result = document.getElementById('result');
+
+      if (isNaN(amount) || amount <= 0) {
+        result.innerHTML = "<i class='fas fa-exclamation-triangle'></i> Enter a valid amount.";
+        result.style.color = "#ff4d4d";
+      } else if (amount > currentBalance) {
+        result.innerHTML = "<i class='fas fa-times-circle'></i> Insufficient balance.";
+        result.style.color = "#ff4d4d";
+      } else {
+        currentBalance -= amount;
+        result.innerHTML = `<i class="fas fa-check-circle"></i> ₹${amount} withdrawn successfully!`;
+        result.style.color = "#00ffcc";
+        history.unshift(`Withdrawn: ₹${amount}`);
+        amountInput.value = '';
+        updateDisplay();
+        saveData();
+      }
+    }
+  </script>
+</body>
+</html>
